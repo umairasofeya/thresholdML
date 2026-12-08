@@ -20,3 +20,16 @@ jobs:
       - run: pytest
       - name: Offline smoke run
         run: threshold-ml run --source synthetic --rows 5000 --bootstrap 100 --output results/smoke
+
+  docker:
+    # Builds the container image and runs the tests and a smoke run inside it,
+    # so the Dockerfile is checked on every push, not just the local setup.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t threshold-ml .
+      - name: Run tests in container
+        run: docker run --rm threshold-ml
+      - name: Offline smoke run in container
+        run: docker run --rm threshold-ml threshold-ml run --source synthetic --rows 5000 --bootstrap 100 --output /tmp/smoke

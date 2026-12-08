@@ -41,6 +41,15 @@ threshold-ml run --review-cost 3 --false-positive-cost 10 --loss-rate 0.7   # al
 threshold-ml score --model results/public/gradient_boosting.joblib --input new.csv --output scored.csv
 ```
 
+Or in Docker, with no local Python setup:
+
+```sh
+docker build -t threshold-ml .
+docker run --rm threshold-ml                       # runs the test suite
+docker run --rm -v "$PWD/results:/app/results" threshold-ml \
+  threshold-ml run --source synthetic --output results/synthetic
+```
+
 `--source` accepts `synthetic` (the offline default), `csv`, `download` (fails loudly) or `auto`. `auto` falls back to synthetic data and records the fallback reason in the provenance block.
 
 ## Method
@@ -78,7 +87,7 @@ The test suite in [`tests/`](tests) checks:
 - that a near-perfectly calibrated simulation yields ECE ≈ 0
 - end to end: metrics recomputed independently from the published prediction CSVs, and saved bundles that re-score unlabelled rows to identical outputs
 
-CI runs lint, format checks, the tests and a smoke run on Python 3.11–3.13.
+CI runs lint, format checks, the tests and a smoke run on Python 3.11–3.13, then builds the Docker image and runs the tests and smoke run again inside the container.
 
 ## Limitations
 
